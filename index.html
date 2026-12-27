@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>One surprise for you</title>
+  <meta property="og:title" content="One surprise for you" />
+  <meta property="og:description" content="Open to see something special made just for you" />
+  <meta property="og:type" content="website" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      overflow-x: hidden;
+      background: radial-gradient(circle at 50% 18%, #2a1238 0%, #0d0717 58%, #050309 100%);
+      color: #fff;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    canvas#fx {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .stage {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .panel {
+      width: 100%;
+      max-width: 460px;
+      padding: 34px 26px;
+      border-radius: 28px;
+      background: rgba(18, 11, 30, 0.74);
+      border: 1.5px solid rgba(255, 202, 122, 0.36);
+      box-shadow:
+        0 0 36px rgba(255, 170, 75, 0.16),
+        0 26px 75px rgba(0, 0, 0, 0.8),
+        inset 0 0 28px rgba(255, 195, 110, 0.08);
+      backdrop-filter: blur(16px);
+      text-align: center;
+      animation: panelIn 0.5s cubic-bezier(.22,1,.36,1);
+    }
+
+    @keyframes panelIn {
+      from { opacity: 0; transform: translateY(20px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .step { display: none; }
+    .step.active { display: block; animation: panelIn 0.42s ease; }
+
+    h1, h2 {
+      font-weight: 700;
+      color: #fff2da;
+      margin-bottom: 18px;
+      text-shadow: 0 0 20px rgba(255, 185, 90, 0.35);
+    }
+    h1 { font-size: 24px; }
+    h2 { font-size: 25px; letter-spacing: 0.4px; }
+
+    .field {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 16px;
+      border: 1.5px solid rgba(255, 205, 130, 0.35);
+      background: rgba(9, 6, 16, 0.82);
+      color: #fff;
+      font-size: 16px;
+      text-align: center;
+      outline: none;
+      margin-bottom: 14px;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+    .field:focus {
+      border-color: #ffbe5c;
+      box-shadow: 0 0 22px rgba(255, 180, 75, 0.35);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 13px 22px;
+      border: none;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #1c1008;
+      background: linear-gradient(135deg, #ffe09e, #ffae42, #ff7b6b);
+      box-shadow: 0 10px 28px rgba(255, 155, 65, 0.38);
+      cursor: pointer;
+      transition: transform 0.2s, filter 0.2s;
+    }
+    .btn:hover { transform: translateY(-2px); filter: brightness(1.06); }
+    .btn:active { transform: scale(0.98); }
+
+    .error {
+      min-height: 22px;
+      margin-top: 12px;
+      font-size: 13px;
+      color: #ff8c9a;
+    }
+
+    .shake { animation: shake 0.35s ease; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+
+    .names-tag {
+      font-size: 16px;
+      color: #ffd99c;
+      margin-bottom: 12px;
+      letter-spacing: 0.4px;
+    }
+
+    .poem-box {
+      direction: rtl;
+      text-align: center;
+      padding: 20px 14px;
+      margin-bottom: 20px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 210, 140, 0.22);
+    }
+
+    .poem {
+      font-size: 21px;
+      line-height: 1.95;
+      color: #fff1d8;
+      text-shadow: 0 0 16px rgba(255, 190, 100, 0.28);
+    }
+
+    .love-dost {
+      font-size: 32px;
+      font-weight: 800;
+      margin: 12px 0 14px;
+      background: linear-gradient(90deg, #fff3c4, #ffbe55, #ff7a8a, #ffe09e);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shine 3.4s linear infinite;
+      filter: drop-shadow(0 0 16px rgba(255, 165, 110, 0.45));
+    }
+
+    .happy-line {
+      direction: rtl;
+      font-size: 26px;
+      font-weight: 700;
+      color: #ffe2b3;
+      margin-bottom: 22px;
+      text-shadow: 0 0 18px rgba(255, 195, 105, 0.4);
+    }
+
+    @keyframes shine {
+      to { background-position: 220% center; }
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: #ffe2b3;
+      border: 1px solid rgba(255, 210, 135, 0.45);
+      box-shadow: none;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fx"></canvas>
+
+  <main class="stage">
+    <section class="panel" id="panel">
+      <!-- Step 1: Both names in one place -->
+      <div class="step active" id="step1">
+        <h1>Surprise Entry</h1>
+        <input class="field" id="friendNameInput" type="text" placeholder="Enter your friend name" autocomplete="off" />
+        <input class="field" id="myNameInput" type="text" placeholder="Enter your name" autocomplete="off" />
+        <button class="btn" id="nextBtn">Next</button>
+        <div class="error" id="err1"></div>
+      </div>
+
+      <!-- Step 2: Password (hidden, no hint shown) -->
+      <div class="step" id="step2">
+        <h2>Looking for surprise</h2>
+        <input class="field" id="passInput" type="password" inputmode="numeric" placeholder="Password" autocomplete="off" />
+        <button class="btn" id="unlockBtn">Open Surprise</button>
+        <div class="error" id="err2"></div>
+      </div>
+
+      <!-- Step 3: Surprise Page -->
+      <div class="step" id="step3">
+        <div class="names-tag" id="namesLine"></div>
+
+        <div class="poem-box">
+          <p class="poem">
+            بھیڑ میں بھی جو تنہا نہ ہونے دے<br />
+            ایسی خالص دعا کا نام ہے دوستی
+          </p>
+        </div>
+
+        <div class="love-dost">I love you dost</div>
+        <div class="happy-line">ہمیشہ خوش رہو</div>
+
+        <button class="btn btn-ghost" id="replayBtn">Replay Surprise</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SECRET_CODE = "1122";
+    const step1 = document.getElementById("step1");
+    const step2 = document.getElementById("step2");
+    const step3 = document.getElementById("step3");
+    const panel = document.getElementById("panel");
+    const friendNameInput = document.getElementById("friendNameInput");
+    const myNameInput = document.getElementById("myNameInput");
+    const passInput = document.getElementById("passInput");
+    const err1 = document.getElementById("err1");
+    const err2 = document.getElementById("err2");
+    const namesLine = document.getElementById("namesLine");
+
+    function showStep(el) {
+      [step1, step2, step3].forEach(s => s.classList.remove("active"));
+      el.classList.add("active");
+    }
+
+    function triggerShake() {
+      panel.classList.remove("shake");
+      void panel.offsetWidth;
+      panel.classList.add("shake");
+    }
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      const friendName = friendNameInput.value.trim();
+      const myName = myNameInput.value.trim();
+      if (!friendName || !myName) {
+        err1.textContent = "براہِ مہربانی دونوں نام لکھیں۔";
+        triggerShake();
+        return;
+      }
+      err1.textContent = "";
+      namesLine.textContent = `${friendName}  •  ${myName}`;
+      passInput.value = "";
+      showStep(step2);
+      passInput.focus();
+    });
+
+    document.getElementById("unlockBtn").addEventListener("click", () => {
+      if (passInput.value.trim() === SECRET_CODE) {
+        err2.textContent = "";
+        showStep(step3);
+        burstSparks(95);
+      } else {
+        err2.textContent = "غلط پاسورڈ، دوبارہ کوشش کریں۔";
+        triggerShake();
+      }
+    });
+
+    document.getElementById("replayBtn").addEventListener("click", () => {
+      passInput.value = "";
+      err2.textContent = "";
+      showStep(step1);
+      burstSparks(40);
+    });
+
+    const canvas = document.getElementById("fx");
+    const ctx = canvas.getContext("2d");
+    let W, H, dpr;
+    const sparks = [];
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener("resize", resize);
+
+    function addSpark(x, y, burst = false) {
+      sparks.push({
+        x: x ?? Math.random() * W,
+        y: y ?? H + 10,
+        vx: burst ? (Math.random() - 0.5) * 6 : (Math.random() - 0.5) * 0.9,
+        vy: burst ? -Math.random() * 5 - 1.5 : -(Math.random() * 1.4 + 0.5),
+        r: burst ? Math.random() * 3.5 + 1.5 : Math.random() * 2.8 + 0.8,
+        a: 1,
+        hue: 32 + Math.random() * 28
+      });
+    }
+
+    function burstSparks(count) {
+      for (let i = 0; i < count; i++) {
+        addSpark(W * 0.5 + (Math.random() - 0.5) * 140, H * 0.5 + (Math.random() - 0.5) * 120, true);
+      }
+    }
+
+    let t = 0;
+    function loop() {
+      ctx.clearRect(0, 0, W, H);
+      if (++t % 4 === 0) addSpark();
+
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        s.x += s.vx;
+        s.y += s.vy;
+        s.a -= 0.006;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, s.a);
+        ctx.fillStyle = `hsl(${s.hue}, 100%, 70%)`;
+        ctx.shadowColor = `hsl(${s.hue}, 100%, 60%)`;
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        if (s.a <= 0 || s.y < -20) sparks.splice(i, 1);
+      }
+      requestAnimationFrame(loop);
+    }
+    loop();
+  </script>
+</body>
+</html>
